@@ -135,6 +135,14 @@ const result = await Bun.build({
   ...cliConfig,
 });
 
+if (!result.success) {
+  console.error(result.logs);
+  process.exit(1);
+}
+
+// Keep a stable public URL for social crawlers. Hashed asset names would break og:image.
+await Bun.write(path.join(outdir, "og.png"), Bun.file("src/og.png"));
+
 const end = performance.now();
 
 const outputTable = result.outputs.map(output => ({
